@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Career Chatbot</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<main class="app-shell">
+<section class="chat-container">
+
+    <div class="header">
+        <div>
+            <span class="eyebrow">AI Career Guide</span>
+            <h1>Welcome, {{ user }}</h1>
+        </div>
+
+        <div class="nav-links">
+            <a href="/history">History</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div class="quick-actions">
+        <button type="button" class="choice-btn" onclick="quickAnswer('yes')">Yes</button>
+        <button type="button" class="choice-btn secondary" onclick="quickAnswer('no')">No</button>
+        <button type="button" class="icon-btn" onclick="stopSpeaking()" title="Stop voice output" aria-label="Stop voice output">Stop</button>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type yes or no" autocomplete="off">
+        <button type="button" onclick="sendMessage()">Send</button>
+        <button type="button" id="voiceBtn" class="icon-btn mic-btn" onclick="startListening()" title="Use voice input" aria-label="Use voice input">Mic</button>
+    </div>
+
+    <p class="voice-status" id="voiceStatus">Voice input is ready.</p>
+
+    <div class="restart-area">
+        <button type="button" class="ghost-btn" onclick="location.reload()">Restart Chat</button>
+    </div>
+
+</section>
+</main>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

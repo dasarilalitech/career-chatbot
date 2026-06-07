@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<main class="app-shell">
+<section class="chat-container">
+
+    <div class="header">
+        <div>
+            <span class="eyebrow">Past Results</span>
+            <h1>{{ user }} History</h1>
+        </div>
+        <div class="nav-links">
+            <a href="/">Back</a>
+        </div>
+    </div>
+
+    <div class="chat-box">
+
+        {% for row in rows %}
+        <div class="message bot result-card">
+            <strong>Career: {{ row[0] }}</strong><br>
+            <small>{{ row[1] }}</small>
+        </div>
+        {% else %}
+        <div class="message bot">
+            No career history yet. Start a chat to get your first result.
+        </div>
+        {% endfor %}
+
+    </div>
+
+</section>
+</main>
+
+</body>
+</html>
