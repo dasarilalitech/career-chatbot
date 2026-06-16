@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="app-shell">
+<section class="chat-container wide-panel">
+    <div class="header">
+        <div>
+            <span class="eyebrow">Admin Panel</span>
+            <h1>Manage Chatbot</h1>
+        </div>
+        <div class="nav-links"><a href="/">Chat</a><a href="/dashboard">Dashboard</a></div>
+    </div>
+    <div class="chat-box dashboard-grid">
+        <div class="panel">
+            <h2>Users</h2>
+            {% for id,username,is_admin in users %}
+            <p>{{ id }} - {{ username }} {{ "(admin)" if is_admin else "" }}</p>
+            {% else %}<p>No users.</p>{% endfor %}
+        </div>
+        <div class="panel">
+            <h2>Add Resource</h2>
+            <form method="POST" class="mini-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="resource">
+                <input name="category" placeholder="Category" required>
+                <input name="label" placeholder="Label" required>
+                <input name="url" placeholder="URL" required>
+                <button>Add</button>
+            </form>
+            {% for id,category,label,url in resources %}
+            <p><strong>{{ category }}:</strong> <a href="{{ url }}" target="_blank">{{ label }}</a></p>
+            {% else %}<p>No resources yet.</p>{% endfor %}
+        </div>
+        <div class="panel">
+            <h2>Recent Messages</h2>
+            {% for id,username,role,message in history_rows %}
+            <form method="POST" class="row-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="delete_history">
+                <input type="hidden" name="id" value="{{ id }}">
+                <span><strong>{{ username }} {{ role }}:</strong> {{ message[:90] }}</span>
+                <button>Delete</button>
+            </form>
+            {% else %}<p>No messages.</p>{% endfor %}
+        </div>
+    </div>
+</section>
+</main>
+</body>
+</html>

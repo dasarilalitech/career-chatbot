@@ -35,6 +35,10 @@ body{
     flex-direction:column;
 }
 
+.wide-panel{
+    width:min(980px, 100%);
+}
+
 .auth-card{
     height:auto;
     min-height:430px;
@@ -73,6 +77,7 @@ body{
 
 .nav-links{
     display:flex;
+    flex-wrap:wrap;
     gap:10px;
 }
 
@@ -96,17 +101,27 @@ a:hover{
     flex:1;
     padding:18px;
     overflow-y:auto;
+    overflow-x:hidden;
 }
 
 .message{
     padding:13px 15px;
     margin:11px 0;
     border-radius:16px;
-    max-width:80%;
+    max-width:88%;
     line-height:1.45;
     color:#f8fbff;
     animation:fadeIn .4s ease;
     box-shadow:0 10px 24px rgba(2,8,23,0.18);
+    overflow-wrap:anywhere;
+    word-break:break-word;
+}
+
+.message a,
+.message pre,
+.message code{
+    overflow-wrap:anywhere;
+    word-break:break-word;
 }
 
 .bot{
@@ -223,6 +238,96 @@ button:hover{
     margin-top:4px;
 }
 
+.scroll-form{
+    overflow-y:auto;
+}
+
+.dashboard-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:14px;
+    align-content:start;
+}
+
+.panel{
+    background:rgba(14,165,233,0.13);
+    border:1px solid rgba(125,211,252,0.20);
+    border-radius:8px;
+    padding:14px;
+}
+
+.panel h2{
+    font-size:16px;
+    margin-bottom:10px;
+}
+
+.panel p,
+.panel pre{
+    font-size:13px;
+    line-height:1.45;
+}
+
+pre{
+    white-space:pre-wrap;
+    font-family:inherit;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+}
+
+.roadmap-text{
+    background:rgba(14,165,233,0.13);
+    border:1px solid rgba(125,211,252,0.20);
+    border-radius:8px;
+    padding:16px;
+    line-height:1.5;
+}
+
+.mini-form,
+.row-form{
+    display:flex;
+    gap:8px;
+    margin:8px 0;
+}
+
+.mini-form{
+    flex-direction:column;
+}
+
+.row-form{
+    align-items:center;
+    justify-content:space-between;
+}
+
+.row-form span{
+    font-size:13px;
+}
+
+.row-form button,
+.mini-form button{
+    padding:9px 10px;
+}
+
+.quiz-form{
+    display:block;
+}
+
+.option-line{
+    display:block;
+    padding:8px 0;
+    font-size:14px;
+}
+
+.option-line input{
+    width:auto;
+    margin-right:8px;
+}
+
+.link-btn{
+    display:block;
+    text-align:center;
+    border-radius:12px;
+}
+
 @keyframes fadeIn{
     from{opacity:0;transform:translateY(8px);}
     to{opacity:1;transform:translateY(0);}
@@ -266,5 +371,9 @@ button:hover{
 
     .message{
         max-width:92%;
+    }
+
+    .dashboard-grid{
+        grid-template-columns:1fr;
     }
 }

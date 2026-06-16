@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="app-shell">
+<section class="chat-container wide-panel">
+    <div class="header">
+        <div>
+            <span class="eyebrow">Student Dashboard</span>
+            <h1>Learning Progress</h1>
+        </div>
+        <div class="nav-links"><a href="/">Chat</a><a href="/profile">Profile</a><a href="/quiz">Quiz</a></div>
+    </div>
+
+    <div class="chat-box dashboard-grid">
+        <div class="panel">
+            <h2>Career Recommendation</h2>
+            {% if profile %}
+            <p><strong>{{ profile[8]|title }}</strong></p>
+            <pre>{{ roadmap }}</pre>
+            {% else %}
+            <p>Complete your profile to get a career recommendation.</p>
+            <a href="/profile">Create profile</a>
+            {% endif %}
+        </div>
+
+        <div class="panel">
+            <h2>Learning Goals</h2>
+            <form method="POST" class="mini-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="goal">
+                <input name="title" placeholder="Add learning goal" required>
+                <button>Add</button>
+            </form>
+            {% for id,title,completed in goals %}
+            <form method="POST" class="row-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="complete_goal">
+                <input type="hidden" name="id" value="{{ id }}">
+                <span>{{ "Done: " if completed else "" }}{{ title }}</span>
+                {% if not completed %}<button>Done</button>{% endif %}
+            </form>
+            {% else %}<p>No goals yet.</p>{% endfor %}
+        </div>
+
+        <div class="panel">
+            <h2>Bookmarks</h2>
+            <form method="POST" class="mini-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="bookmark">
+                <input name="label" placeholder="Resource name" required>
+                <input name="url" placeholder="https://..." required>
+                <button>Add</button>
+            </form>
+            {% for label,url in bookmarks %}
+            <p><a href="{{ url }}" target="_blank">{{ label }}</a></p>
+            {% else %}<p>No bookmarks yet.</p>{% endfor %}
+        </div>
+
+        <div class="panel">
+            <h2>Recent Activity</h2>
+            {% for role,message,created_at in history %}
+            <p><strong>{{ role|title }}:</strong> {{ message[:120] }}...</p>
+            {% else %}<p>No chat history yet.</p>{% endfor %}
+        </div>
+
+        <div class="panel">
+            <h2>Quiz Results</h2>
+            {% for quiz_type,result,created_at in quizzes %}
+            <p><strong>{{ quiz_type|title }}:</strong> {{ result }}</p>
+            {% else %}<p>No quiz results yet.</p>{% endfor %}
+        </div>
+    </div>
+</section>
+</main>
+</body>
+</html>

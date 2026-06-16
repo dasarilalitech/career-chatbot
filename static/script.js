@@ -1,25 +1,5 @@
-const questions = [
-    "Do you like Coding?",
-    "Are you good at Math?",
-    "Do you enjoy Designing?",
-    "Are your Communication skills good?",
-    "Do you like Management roles?"
-];
-
-let answers = {
-    coding: 0,
-    math: 0,
-    design: 0,
-    communication: 0,
-    management: 0
-};
-
-let currentQuestion = 0;
-let finished = false;
 let recognition = null;
-
-const positiveWords = ["yes", "yeah", "yep", "sure", "ok", "okay", "correct", "true"];
-const negativeWords = ["no", "nope", "nah", "not", "false"];
+let waitingForReply = false;
 
 function speak(text) {
     if (!("speechSynthesis" in window)) return;
@@ -38,12 +18,18 @@ function stopSpeaking() {
     }
 }
 
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+}
+
 function addMessage(text, sender) {
     const chatBox = document.getElementById("chatBox");
-
     const msg = document.createElement("div");
+
     msg.classList.add("message", sender);
-    msg.innerHTML = text;
+    msg.innerHTML = escapeHtml(text).replace(/\n/g, "<br>");
 
     chatBox.appendChild(msg);
     chatBox.scrollTop = chatBox.scrollHeight;
@@ -51,13 +37,12 @@ function addMessage(text, sender) {
 
 function showTyping() {
     const chatBox = document.getElementById("chatBox");
-
     const msg = document.createElement("div");
+
     msg.classList.add("message", "bot");
     msg.id = "typing";
-    msg.innerHTML = "AI is typing...";
+    msg.textContent = "Thinking...";
     chatBox.appendChild(msg);
-
     chatBox.scrollTop = chatBox.scrollHeight;
 }
 
@@ -66,88 +51,56 @@ function removeTyping() {
     if (typing) typing.remove();
 }
 
-function normalizeAnswer(text) {
-    const cleanText = String(text || "")
-        .toLowerCase()
-        .replace(/[^\w\s]/g, "")
-        .trim();
-
-    const words = cleanText.split(/\s+/);
-
-    if (positiveWords.some(word => words.includes(word))) return "yes";
-    if (negativeWords.some(word => words.includes(word))) return "no";
-
-    return cleanText;
+function setInputState(disabled) {
+    waitingForReply = disabled;
+    document.getElementById("userInput").disabled = disabled;
+    document.getElementById("sendBtn").disabled = disabled;
 }
 
-function processAnswer(text) {
-    if (finished) return false;
+function sendMessage(textFromVoice) {
+    if (waitingForReply) return;
 
-    text = normalizeAnswer(text);
-
-    if (text !== "yes" && text !== "no") {
-        const warning = "Please answer only yes or no.";
-        addMessage(warning, "bot");
-        speak(warning);
-        return false;
-    }
-
-    addMessage(text, "user");
-
-    const value = text === "yes" ? 1 : 0;
-
-    if (currentQuestion === 0) answers.coding = value;
-    if (currentQuestion === 1) answers.math = value;
-    if (currentQuestion === 2) answers.design = value;
-    if (currentQuestion === 3) answers.communication = value;
-    if (currentQuestion === 4) answers.management = value;
-
-    currentQuestion++;
-
-    showTyping();
-
-    setTimeout(() => {
-        removeTyping();
-
-        if (currentQuestion < questions.length) {
-            addMessage(questions[currentQuestion], "bot");
-            speak(questions[currentQuestion]);
-            return;
-        }
-
-        fetch("/predict", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(answers)
-        })
-        .then(response => response.json())
-        .then(data => {
-            const result = "Best Career For You is " + data.career;
-            addMessage("<b>" + result + "</b>", "bot");
-            speak(result);
-            finished = true;
-        })
-        .catch(() => {
-            const error = "Sorry, I could not get the prediction right now.";
-            addMessage(error, "bot");
-            speak(error);
-        });
-    }, 700);
-
-    return true;
-}
-
-function sendMessage() {
     const input = document.getElementById("userInput");
-    const text = input.value;
+    const text = String(textFromVoice || input.value || "").trim();
+
+    if (!text) return;
+
     input.value = "";
-    processAnswer(text);
+    addMessage(text, "user");
+    showTyping();
+    setInputState(true);
+
+    fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            message: text,
+            csrf_token: window.CSRF_TOKEN
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        removeTyping();
+        const reply = data.reply || data.error || "I could not reply right now.";
+        addMessage(reply, "bot");
+        speak(reply);
+    })
+    .catch(() => {
+        removeTyping();
+        const error = "Sorry, I could not connect to the chatbot server.";
+        addMessage(error, "bot");
+        speak(error);
+    })
+    .finally(() => {
+        setInputState(false);
+        input.focus();
+    });
 }
 
-function quickAnswer(answer) {
-    processAnswer(answer);
+function quickPrompt(prompt) {
+    sendMessage(prompt);
 }
 
 function setVoiceStatus(message, isListening = false) {
@@ -175,13 +128,13 @@ function startListening() {
     recognition.lang = "en-US";
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
-    setVoiceStatus("Listening... say yes or no.", true);
+    setVoiceStatus("Listening...", true);
     recognition.start();
 
     recognition.onresult = function(event) {
         const text = event.results[0][0].transcript;
         setVoiceStatus("Heard: " + text, false);
-        processAnswer(text);
+        sendMessage(text);
     };
 
     recognition.onerror = function() {
@@ -194,14 +147,16 @@ function startListening() {
     };
 }
 
-document.getElementById("userInput").addEventListener("keypress", function(e) {
-    if (e.key === "Enter") {
+document.getElementById("userInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
         sendMessage();
     }
 });
 
 window.onload = function() {
-    addMessage("Hello, I will help you choose a career.", "bot");
-    addMessage(questions[0], "bot");
-    speak("Hello. I will help you choose a career. " + questions[0]);
+    const greeting = "Hello. I can answer questions, explain concepts, write study or career content, brainstorm ideas, and talk with you about studies, exams, skills, courses, jobs, internships, and career guidance. Please send only study or career questions and related URLs.";
+    addMessage(greeting, "bot");
+    speak(greeting);
+    document.getElementById("userInput").focus();
 };

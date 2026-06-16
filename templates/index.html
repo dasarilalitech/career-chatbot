@@ -13,11 +13,14 @@
 
     <div class="header">
         <div>
-            <span class="eyebrow">AI Career Guide</span>
+            <span class="eyebrow">AI Study Career Assistant</span>
             <h1>Welcome, {{ user }}</h1>
         </div>
 
         <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/profile">Profile</a>
+            <a href="/quiz">Quiz</a>
             <a href="/history">History</a>
             <a href="/logout">Logout</a>
         </div>
@@ -26,26 +29,29 @@
     <div class="chat-box" id="chatBox"></div>
 
     <div class="quick-actions">
-        <button type="button" class="choice-btn" onclick="quickAnswer('yes')">Yes</button>
-        <button type="button" class="choice-btn secondary" onclick="quickAnswer('no')">No</button>
+        <button type="button" class="choice-btn" onclick="quickPrompt('Give me career guidance')">Career</button>
+        <button type="button" class="choice-btn secondary" onclick="quickPrompt('Help me make a study plan')">Study</button>
         <button type="button" class="icon-btn" onclick="stopSpeaking()" title="Stop voice output" aria-label="Stop voice output">Stop</button>
     </div>
 
     <div class="input-area">
-        <input type="text" id="userInput" placeholder="Type yes or no" autocomplete="off">
-        <button type="button" onclick="sendMessage()">Send</button>
+        <input type="text" id="userInput" placeholder="Ask study/career questions or paste a related URL" autocomplete="off">
+        <button type="button" id="sendBtn" onclick="sendMessage()">Send</button>
         <button type="button" id="voiceBtn" class="icon-btn mic-btn" onclick="startListening()" title="Use voice input" aria-label="Use voice input">Mic</button>
     </div>
 
     <p class="voice-status" id="voiceStatus">Voice input is ready.</p>
 
     <div class="restart-area">
-        <button type="button" class="ghost-btn" onclick="location.reload()">Restart Chat</button>
+        <button type="button" class="ghost-btn" onclick="location.reload()">New Chat</button>
     </div>
 
 </section>
 </main>
 
+<script>
+window.CSRF_TOKEN = "{{ csrf_token() }}";
+</script>
 <script src="/static/script.js"></script>
 </body>
 </html>

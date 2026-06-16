@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Profile</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="app-shell">
+<section class="chat-container">
+    <div class="header">
+        <div>
+            <span class="eyebrow">Career Intake</span>
+            <h1>Student Profile</h1>
+        </div>
+        <div class="nav-links"><a href="/">Chat</a><a href="/dashboard">Dashboard</a></div>
+    </div>
+
+    <form method="POST" class="auth-form scroll-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input name="education_level" placeholder="Class / degree / education level" required>
+        <input name="interests" placeholder="Interests, e.g. coding, design, business" required>
+        <input name="subjects" placeholder="Subjects you like" required>
+        <input name="skills" placeholder="Current skills" required>
+        <input name="marks" placeholder="Marks or academic level">
+        <input name="work_style" placeholder="Preferred work style">
+        <input name="salary_goals" placeholder="Salary or lifestyle goals">
+        <button type="submit" class="full-btn">Get Career Recommendation</button>
+    </form>
+</section>
+</main>
+</body>
+</html>

@@ -13,7 +13,7 @@
 
     <div class="header">
         <div>
-            <span class="eyebrow">Past Results</span>
+            <span class="eyebrow">Chat History</span>
             <h1>{{ user }} History</h1>
         </div>
         <div class="nav-links">
@@ -23,14 +23,18 @@
 
     <div class="chat-box">
 
-        {% for row in rows %}
-        <div class="message bot result-card">
-            <strong>Career: {{ row[0] }}</strong><br>
-            <small>{{ row[1] }}</small>
+        {% for role, message, source_url, created_at in rows %}
+        <div class="message {{ 'user' if role == 'user' else 'bot' }} result-card">
+            <strong>{{ role|title }}</strong><br>
+            {{ message }}<br>
+            {% if source_url %}
+            <small>Source: {{ source_url }}</small><br>
+            {% endif %}
+            <small>{{ created_at }}</small>
         </div>
         {% else %}
         <div class="message bot">
-            No career history yet. Start a chat to get your first result.
+            No chat history yet. Start a chat to get your first answer.
         </div>
         {% endfor %}
 

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="app-shell">
+<section class="chat-container">
+    <div class="header">
+        <div>
+            <span class="eyebrow">Skill Quiz</span>
+            <h1>{{ quiz.title }}</h1>
+        </div>
+        <div class="nav-links"><a href="/">Chat</a><a href="/dashboard">Dashboard</a></div>
+    </div>
+    <div class="quick-actions">
+        {% for key,value in quizzes.items() %}
+        <a class="choice-btn link-btn" href="/quiz?type={{ key }}">{{ value.title }}</a>
+        {% endfor %}
+    </div>
+    <form method="POST" class="chat-box quiz-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for question, options in quiz.questions %}
+        <div class="panel">
+            <h2>{{ question }}</h2>
+            {% for option in options %}
+            <label class="option-line"><input type="radio" name="answer" value="{{ option }}" required> {{ option }}</label>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="full-btn">Submit Quiz</button>
+        {% if result %}
+        <div class="message bot result-card"><strong>Result:</strong><br>{{ result }}</div>
+        {% endif %}
+    </form>
+</section>
+</main>
+</body>
+</html>

@@ -15,9 +15,10 @@
         <h1>Register</h1>
     </div>
 
-    <form method="POST" class="auth-form">
-        <input type="text" name="username" placeholder="Username" required>
-        <input type="password" name="password" placeholder="Password" required>
+    <form method="POST" class="auth-form" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="email" name="username" placeholder="Email address" autocomplete="off" required>
+        <input type="password" name="password" placeholder="Password minimum 8 characters" autocomplete="new-password" required>
         <button type="submit" class="full-btn">Register</button>
         <a class="form-link" href="/login">Already have account?</a>
     </form>

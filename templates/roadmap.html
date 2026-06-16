@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Roadmap</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="app-shell">
+<section class="chat-container">
+    <div class="header">
+        <div>
+            <span class="eyebrow">Career Roadmap</span>
+            <h1>{{ career or "Career" }}</h1>
+        </div>
+        <div class="nav-links"><a href="/">Chat</a><a href="/dashboard">Dashboard</a></div>
+    </div>
+    <div class="chat-box">
+        <pre class="roadmap-text">{{ roadmap }}</pre>
+    </div>
+</section>
+</main>
+</body>
+</html>
